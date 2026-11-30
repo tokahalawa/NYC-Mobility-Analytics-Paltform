@@ -4,10 +4,15 @@ LOAD postgres;
 ATTACH 'host=localhost port=5432 dbname=nyc_dwh user=admin password=admin123' AS pg (TYPE postgres);
 
 -- Query 1: Trip Demand by Hour
-SELECT EXTRACT(HOUR FROM pickup_datetime) AS hour_of_day, COUNT(*) AS total_trips FROM pg.gold.fact_trips GROUP BY 1 ORDER BY 1;
+SELECT EXTRACT(HOUR FROM pickup_datetime) AS hour_of_day,
+ COUNT(*) AS total_trips 
+ FROM pg.gold.fact_trips GROUP BY 1 ORDER BY 1;
 
 -- Query 2: Demand by Day of Week
-SELECT CASE EXTRACT(ISODOW FROM pickup_datetime) WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday' WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday' WHEN 6 THEN 'Saturday' WHEN 7 THEN 'Sunday' END AS day_name, COUNT(*) AS total_trips FROM pg.gold.fact_trips GROUP BY 1 ORDER BY 2 DESC;
+SELECT 
+ASE EXTRACT(ISODOW FROM pickup_datetime) WHEN 1 THEN 'Monday' WHEN 2 THEN 'Tuesday' WHEN 3 THEN 'Wednesday' WHEN 4 THEN 'Thursday' WHEN 5 THEN 'Friday' WHEN 6 THEN 'Saturday' WHEN 7 THEN 'Sunday' END AS day_name,
+ COUNT(*) AS total_trips
+  FROM pg.gold.fact_trips GROUP BY 1 ORDER BY 2 DESC;
 
 -- Query 3: Top 10 Pickup Zones
 SELECT z.zone_name, z.borough, COUNT(*) AS total_trips FROM pg.gold.fact_trips f JOIN pg.gold.dim_zone z ON f.pu_zone_key = z.zone_key GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 10;
@@ -26,3 +31,8 @@ SELECT z.borough, ROUND(SUM(f.tips)::numeric / NULLIF(SUM(f.total_paid - f.tips)
 
 -- Query 8: Airport Trips Trend by Hour
 SELECT EXTRACT(HOUR FROM pickup_datetime) AS hour_of_day, COUNT(*) AS airport_trips FROM pg.gold.fact_trips f JOIN pg.gold.dim_zone z ON f.pu_zone_key = z.zone_key WHERE z.zone_name IN ('JFK Airport', 'LaGuardia Airport', 'Newark Airport') GROUP BY 1 ORDER BY 1;
+
+
+
+
+------cmd (data\duckdb.exe < sql\analytics.sql > logs\analytics_results.txt)
